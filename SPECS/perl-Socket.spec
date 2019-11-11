@@ -1,11 +1,13 @@
 Name:           perl-Socket
 Epoch:          4
 Version:        2.027
-Release:        2%{?dist}
+Release:        4%{?dist}
 Summary:        Networking constants and support functions
 License:        GPL+ or Artistic
 URL:            http://search.cpan.org/dist/Socket/
 Source0:        http://search.cpan.org/CPAN/authors/id/P/PE/PEVANS/Socket-%{version}.tar.gz
+# Make Socket::inet_aton() thread safe, CPAN RT#129189, bug #1699958
+Patch0:         Socket-2.029-inet_aton-Use-getaddrinfo-if-possible.patch
 BuildRequires:  findutils
 BuildRequires:  gcc
 BuildRequires:  make
@@ -42,6 +44,7 @@ human-readable and native binary forms, and for hostname resolver operations.
 
 %prep
 %setup -q -n Socket-%{version}
+%patch0 -p1
 
 %build
 perl Makefile.PL INSTALLDIRS=vendor NO_PACKLIST=1 OPTIMIZE="$RPM_OPT_FLAGS"
@@ -63,6 +66,12 @@ make test
 %{_mandir}/man3/*
 
 %changelog
+* Mon Apr 15 2019 Petr Pisar <ppisar@redhat.com> - 4:2.027-4
+- Make Socket::inet_aton() thread safe (bug #1699958)
+
+* Fri Mar 29 2019 Jitka Plesnikova <jplesnik@redhat.com> - 4:2.027-3
+- Rebuild with enable hardening (bug #1636329)
+
 * Fri Feb 09 2018 Fedora Release Engineering <releng@fedoraproject.org> - 4:2.027-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
 
