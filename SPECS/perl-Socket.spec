@@ -1,7 +1,7 @@
 %global cpan_version 2.010
 Name:           perl-Socket
 Version:        %(echo '%{cpan_version}' | tr '_' '.')
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Networking constants and support functions
 License:        GPL+ or Artistic
 Group:          Development/Libraries
@@ -10,6 +10,8 @@ Source0:        http://search.cpan.org/CPAN/authors/id/P/PE/PEVANS/Socket-%{cpan
 # Fix calling getnameinfo() on tainted value BZ#1200167
 # Backported fixes from 2.017 and 2.018
 Patch0:         Socket-2.018-Fix-calling-getnameinfo-on-tainted-value.patch
+# Make Socket::inet_aton() thread safe, CPAN RT#129189, bug #1693293
+Patch1:         Socket-2.010-inet_aton-Use-getaddrinfo-if-possible.patch
 BuildRequires:  perl
 BuildRequires:  perl(Config)
 BuildRequires:  perl(ExtUtils::CBuilder)
@@ -42,6 +44,7 @@ human-readable and native binary forms, and for hostname resolver operations.
 %prep
 %setup -q -n Socket-%{cpan_version}
 %patch0 -p1
+%patch1 -p1
 
 %build
 perl Makefile.PL INSTALLDIRS=vendor OPTIMIZE="$RPM_OPT_FLAGS"
@@ -63,6 +66,9 @@ make test
 %{_mandir}/man3/*
 
 %changelog
+* Mon Apr 15 2019 Petr Pisar <ppisar@redhat.com> - 2.010-5
+- Make Socket::inet_aton() thread safe (bug #1693293)
+
 * Thu Mar 03 2016 Jitka Plesnikova <jplesnik@redhat.com> - 2.010-4
 - Fix calling getnameinfo on tainted value (bug #1200167)
 
